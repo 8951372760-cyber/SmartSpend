@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartSpend | Expense Tracker</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span class="logo-icon">S</span>
+            <h2>SmartSpend</h2>
+        </div>
+
+        <p class="menu-label">MENU</p>
+
+        <nav>
+            <a href="#dashboard" class="nav-link active">▦ Dashboard</a>
+            <a href="#transaction" class="nav-link">↔ Transactions</a>
+            <a href="#budget" class="nav-link">◷ Budgets</a>
+            <a href="#reports" class="nav-link">▤ Reports</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>Personal Finance Manager</p>
+            <small>SmartSpend v1.0</small>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome back! Here's your financial overview.</p>
+            </div>
+
+            <button class="primary-btn" id="addExpenseBtn">
+                + Add Transaction
+            </button>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard">
+
+            <div class="summary-grid">
+
+                <div class="summary-card">
+                    <p>Total Balance</p>
+                    <h2 id="totalBalance">₹0</h2>
+                    <span>Available balance</span>
+                </div>
+
+                <div class="summary-card">
+                    <p>Total Income</p>
+                    <h2 id="totalIncome">₹0</h2>
+                    <span class="positive">Money received</span>
+                </div>
+
+                <div class="summary-card">
+                    <p>Total Expenses</p>
+                    <h2 id="totalExpenses">₹0</h2>
+                    <span class="negative">Money spent</span>
+                </div>
+
+                <div class="summary-card">
+                    <p>Monthly Budget</p>
+                    <h2 id="totalBudget">₹0</h2>
+                    <span>Current month limit</span>
+                </div>
+
+            </div>
+
+            <!-- CHARTS -->
+            <div class="content-grid">
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Expense Overview</h3>
+                        <span>Monthly</span>
+                    </div>
+                    <canvas id="expenseChart"></canvas>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Expense Categories</h3>
+                    </div>
+                    <canvas id="categoryChart"></canvas>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- BUDGETS -->
+        <section id="budgets" class="panel section-panel">
+            <div class="panel-heading">
+                <h3>Budget Management</h3>
+            </div>
+
+            <form id="budgetForm">
+                <select id="budgetCategory" required>
+                    <option value="">Select category</option>
+                    <option>Food</option>
+                    <option>Travel</option>
+                    <option>Shopping</option>
+                    <option>Education</option>
+                    <option>Bills</option>
+                    <option>Entertainment</option>
+                    <option>Healthcare</option>
+                    <option>Other</option>
+                </select>
+
+                <input type="number" id="budgetAmount"
+                    placeholder="Budget amount" min="1" required>
+
+                <button class="primary-btn" type="submit">
+                    Set Budget
+                </button>
+            </form>
+
+            <div id="budgetList"></div>
+        </section>
+
+        <!-- TRANSACTIONS -->
+        <section id="transactions" class="panel section-panel">
+
+            <div class="panel-heading">
+                <h3>Recent Transactions</h3>
+
+                <input type="text" id="searchInput"
+                    placeholder="Search transactions...">
+            </div>
+
+            <div class="filters">
+                <select id="filterType">
+                    <option value="all">All transactions</option>
+                    <option value="income">Income</option>
+                    <option value="expense">Expenses</option>
+                </select>
+
+                <select id="filterCategory">
+                    <option value="all">All categories</option>
+                    <option>Food</option>
+                    <option>Travel</option>
+                    <option>Shopping</option>
+                    <option>Education</option>
+                    <option>Bills</option>
+                    <option>Entertainment</option>
+                    <option>Healthcare</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="transactionList"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- REPORTS -->
+        <section id="reports" class="panel section-panel">
+            <div class="panel-heading">
+                <h3>Monthly Reports</h3>
+
+                <input type="month" id="reportMonth">
+            </div>
+
+            <div id="reportContent"></div>
+        </section>
+
+    </main>
+
+</div>
+
+<!-- TRANSACTION MODAL -->
+<div class="modal" id="transactionModal">
+
+    <div class="modal-content">
+
+        <div class="panel-heading">
+            <h2 id="modalTitle">Add Transaction</h2>
+            <button id="closeModal" class="close-btn">✕</button>
+        </div>
+
+        <form id="transactionForm">
+
+            <input type="hidden" id="editId">
+
+            <label>Description</label>
+            <input type="text" id="description"
+                placeholder="Enter description" maxlength="80" required>
+
+            <label>Amount (₹)</label>
+            <input type="number" id="amount"
+                min="0.01" step="0.01" placeholder="Enter amount" required>
+
+            <label>Category</label>
+            <select id="category" required>
+                <option value="">Select category</option>
+                <option>Food</option>
+                <option>Travel</option>
+                <option>Shopping</option>
+                <option>Education</option>
+                <option>Bills</option>
+                <option>Entertainment</option>
+                <option>Healthcare</option>
+                <option>Salary</option>
+                <option>Other</option>
+            </select>
+
+            <label>Date</label>
+            <input type="date" id="date" required>
+
+            <label>Transaction Type</label>
+            <select id="type" required>
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+            </select>
+
+            <button type="submit" class="primary-btn full-btn">
+                Save Transaction
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="storage.js"></script>
+<script src="transaction.js"></script>
+<script src="dashboard.js"></script>
+<script src="charts.js"></script>
+<script src="budget.js"></script>
+<script src="reports.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
