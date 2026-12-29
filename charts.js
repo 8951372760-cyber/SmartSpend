@@ -18,6 +18,15 @@ function updateCharts() {
         );
     }
 
+    const monthlyIncome = monthlyLabels.map(month => {
+        return transactions
+            .filter(t =>
+                t.type === "income" &&
+                t.date.startsWith(month)
+            )
+            .reduce((sum, t) => sum + t.amount, 0);
+    });
+
     const monthlyExpenses = monthlyLabels.map(month => {
         return transactions
             .filter(t =>
@@ -28,8 +37,8 @@ function updateCharts() {
     });
 
     const categoryTotals = {};
-
-    const currentMonth = new Date().toISOString().slice(0, 7);
+    const currentMonth = new Date()
+        .toISOString().slice(0, 7);
 
     transactions
         .filter(t =>
@@ -41,9 +50,6 @@ function updateCharts() {
                 (categoryTotals[t.category] || 0) + t.amount;
         });
 
-    const categoryLabels = Object.keys(categoryTotals);
-    const categoryValues = Object.values(categoryTotals);
-
     if (expenseChart) expenseChart.destroy();
     if (categoryChart) categoryChart.destroy();
 
@@ -53,18 +59,29 @@ function updateCharts() {
             type: "bar",
             data: {
                 labels: monthlyLabels,
-                datasets: [{
-                    label: "Monthly Expenses",
-                    data: monthlyExpenses,
-                    backgroundColor: "#8b5cf6",
-                    borderRadius: 7
-                }]
+                datasets: [
+                    {
+                        label: "Income",
+                        data: monthlyIncome,
+                        backgroundColor: "#22c55e",
+                        borderRadius: 7
+                    },
+                    {
+                        label: "Expenses",
+                        data: monthlyExpenses,
+                        backgroundColor: "#8b5cf6",
+                        borderRadius: 7
+                    }
+                ]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { display: false }
+                    legend: {
+                        display: true,
+                        position: "top"
+                    }
                 },
                 scales: {
                     x: {
@@ -83,9 +100,9 @@ function updateCharts() {
         {
             type: "doughnut",
             data: {
-                labels: categoryLabels,
+                labels: Object.keys(categoryTotals),
                 datasets: [{
-                    data: categoryValues,
+                    data: Object.values(categoryTotals),
                     backgroundColor: [
                         "#8b5cf6",
                         "#22c55e",
