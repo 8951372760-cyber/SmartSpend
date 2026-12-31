@@ -1,7 +1,7 @@
 
 # SmartSpend - Personal Expense Tracker
 
-## About the Project
+## About the Project file
 
 SmartSpend is a web-based personal finance management
 application designed to help users track their income,

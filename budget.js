@@ -1,6 +1,6 @@
 
 function renderBudgets() {
-    const budgets = getBudgets();
+    const budgets = getBudget();
     const container = document.getElementById("budgetList");
 
     container.innerHTML = "";
